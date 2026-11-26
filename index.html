@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RouteMate — Bus Reservation Prototype System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Prototype Notice Banner -->
+  <div class="prototype-banner" role="region" aria-label="Academic Prototype Notice">
+    <div class="container banner-inner">
+      <span class="banner-badge">College Project Prototype</span>
+      <p class="banner-text">
+        <strong>Bus Reservation Prototype System:</strong> All bus schedules, seat states, fares, ratings, waiting-list queues, and payments are simulated in browser <code>localStorage</code> for academic demonstration.
+      </p>
+      <button type="button" id="resetDemoBtn" class="btn-banner-reset" title="Restore initial sample bookings, seat layouts, and waiting list">
+        Reset Demo Data
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Header & Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand-logo" id="brandHomeLink" aria-label="RouteMate Home">
+        <span class="brand-mark" aria-hidden="true">RM</span>
+        <div class="brand-text-wrap">
+          <span class="brand-name">RouteMate</span>
+          <span class="brand-sub">Intercity Bus Reservation Prototype</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-link active" data-nav="home" id="navHomeBtn" aria-current="page">
+          Home &amp; Search
+        </button>
+        <button type="button" class="nav-link" data-nav="bookings" id="navBookingsBtn">
+          My Bookings
+          <span class="nav-counter" id="navBookingCount">0</span>
+        </button>
+        <button type="button" class="nav-link" data-nav="help" id="navHelpBtn">
+          Help &amp; Prototype Info
+        </button>
+      </nav>
+
+      <div class="demo-user-pill" aria-label="Active demonstration passenger profile">
+        <span class="user-avatar" aria-hidden="true">AS</span>
+        <div class="user-meta">
+          <span class="user-name">Aarav Sharma</span>
+          <span class="user-tag">Demo Passenger Profile</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="main-content">
+    <!-- ==================== VIEW 1: HOME, SEARCH & BOOKING FLOW ==================== -->
+    <section id="viewHome" class="app-view active" aria-labelledby="heroHeading">
+      <!-- Search Hero Section -->
+      <div class="search-hero">
+        <div class="container">
+          <div class="hero-header">
+            <h1 id="heroHeading" class="hero-title">Intercity Bus Ticket Booking Across Central &amp; North India</h1>
+            <p class="hero-subtitle">Search verified sample routes, inspect real-time prototype seat layouts, or test automated waiting-list allocation.</p>
+          </div>
+
+          <!-- Search Form Card -->
+          <form id="busSearchForm" class="search-card" novalidate>
+            <div class="search-grid">
+              <!-- From City -->
+              <div class="form-group">
+                <label for="fromCityInput" class="form-label">From (Source City)</label>
+                <div class="input-wrapper">
+                  <input
+                    type="text"
+                    id="fromCityInput"
+                    name="fromCity"
+                    list="indianCitiesList"
+                    class="form-input"
+                    placeholder="e.g., Bhopal"
+                    value="Bhopal"
+                    autocomplete="off"
+                    required
+                  >
+                </div>
+              </div>
+
+              <!-- Swap Button -->
+              <div class="swap-cell">
+                <button
+                  type="button"
+                  id="swapCitiesBtn"
+                  class="btn-swap"
+                  aria-label="Swap source and destination cities"
+                  title="Swap From and To cities"
+                >
+                  &#8646;
+                </button>
+              </div>
+
+              <!-- To City -->
+              <div class="form-group">
+                <label for="toCityInput" class="form-label">To (Destination City)</label>
+                <div class="input-wrapper">
+                  <input
+                    type="text"
+                    id="toCityInput"
+                    name="toCity"
+                    list="indianCitiesList"
+                    class="form-input"
+                    placeholder="e.g., Indore"
+                    value="Indore"
+                    autocomplete="off"
+                    required
+                  >
+                </div>
+              </div>
+
+              <!-- Journey Date -->
+              <div class="form-group">
+                <label for="journeyDateInput" class="form-label">Journey Date</label>
+                <div class="input-wrapper">
+                  <input
+                    type="date"
+                    id="journeyDateInput"
+                    name="journeyDate"
+                    class="form-input"
+                    required
+                  >
+                </div>
+              </div>
+
+              <!-- Search Submit Button -->
+              <div class="search-submit-cell">
+                <button type="submit" id="searchBusesBtn" class="btn-primary btn-search">
+                  Search Buses
+                </button>
+              </div>
+            </div>
+
+            <!-- Datalist of supported Indian cities -->
+            <datalist id="indianCitiesList">
+              <option value="Bhopal"></option>
+              <option value="Indore"></option>
+              <option value="Gwalior"></option>
+              <option value="Delhi"></option>
+              <option value="Jaipur"></option>
+              <option value="Mumbai"></option>
+              <option value="Agra"></option>
+            </datalist>
+
+            <!-- Quick Route Pills for fast testing -->
+            <div class="quick-routes-bar" aria-label="Sample Popular Routes">
+              <span class="quick-label">Quick Sample Routes:</span>
+              <button type="button" class="route-chip" data-from="Bhopal" data-to="Indore">Bhopal &rarr; Indore (4 Buses, incl. Waitlist Test)</button>
+              <button type="button" class="route-chip" data-from="Gwalior" data-to="Delhi">Gwalior &rarr; Delhi (3 Buses)</button>
+              <button type="button" class="route-chip" data-from="Delhi" data-to="Jaipur">Delhi &rarr; Jaipur (2 Buses)</button>
+              <button type="button" class="route-chip" data-from="Indore" data-to="Mumbai">Indore &rarr; Mumbai (2 Buses)</button>
+              <button type="button" class="route-chip" data-from="Gwalior" data-to="Agra">Gwalior &rarr; Agra (2 Buses)</button>
+              <button type="button" class="route-chip" data-from="Bhopal" data-to="Gwalior">Bhopal &rarr; Gwalior (2 Buses)</button>
+            </div>
+
+            <!-- Validation Error Message Banner -->
+            <div id="searchErrorBox" class="form-error-banner hidden" role="alert" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Search Results & Filters Workspace -->
+      <div class="container results-workspace" id="resultsWorkspace">
+        <!-- Left Sidebar: Search Filters -->
+        <aside class="filters-sidebar" aria-label="Bus Search Filters">
+          <div class="filter-card">
+            <div class="filter-header">
+              <h2 class="filter-title">Filter Buses</h2>
+              <button type="button" id="resetFiltersBtn" class="btn-link-sm">Reset All</button>
+            </div>
+
+            <!-- Departure Time Filter -->
+            <div class="filter-group">
+              <label for="filterDepTime" class="filter-group-label">Departure Time Window (24h)</label>
+              <select id="filterDepTime" class="form-select">
+                <option value="all">Any Departure Time</option>
+                <option value="morning">Morning (06:00 &ndash; 11:59)</option>
+                <option value="afternoon">Afternoon (12:00 &ndash; 16:59)</option>
+                <option value="evening">Evening (17:00 &ndash; 20:59)</option>
+                <option value="night">Night (21:00 &ndash; 05:59)</option>
+              </select>
+            </div>
+
+            <!-- Bus Type Filter -->
+            <div class="filter-group">
+              <label for="filterBusType" class="filter-group-label">Coach Type</label>
+              <select id="filterBusType" class="form-select">
+                <option value="all">All Bus Types</option>
+                <option value="AC Sleeper">AC Sleeper</option>
+                <option value="AC Semi-Sleeper">AC Semi-Sleeper</option>
+                <option value="Non-AC Seater">Non-AC Seater</option>
+                <option value="Non-AC Sleeper">Non-AC Sleeper</option>
+              </select>
+            </div>
+
+            <!-- Maximum Fare Range -->
+            <div class="filter-group">
+              <div class="filter-label-row">
+                <label for="filterMaxFare" class="filter-group-label">Maximum Fare</label>
+                <span id="filterMaxFareVal" class="filter-value-badge">&#8377;2,000</span>
+              </div>
+              <input
+                type="range"
+                id="filterMaxFare"
+                min="250"
+                max="2000"
+                step="50"
+                value="2000"
+                class="range-slider"
+              >
+              <div class="range-captions">
+                <span>&#8377;250</span>
+                <span>&#8377;2,000</span>
+              </div>
+            </div>
+
+            <!-- Minimum Rating Filter -->
+            <div class="filter-group">
+              <label for="filterMinRating" class="filter-group-label">Minimum Sample Rating</label>
+              <select id="filterMinRating" class="form-select">
+                <option value="0">All Ratings</option>
+                <option value="4.5">4.5+ Stars</option>
+                <option value="4.0">4.0+ Stars</option>
+                <option value="3.5">3.5+ Stars</option>
+              </select>
+            </div>
+
+            <!-- Seat Availability Filter -->
+            <div class="filter-group">
+              <label for="filterMinSeats" class="filter-group-label">Seat Availability</label>
+              <select id="filterMinSeats" class="form-select">
+                <option value="0">Include Full / Waiting List Buses</option>
+                <option value="1">At Least 1 Seat Available</option>
+                <option value="5">5+ Seats Available</option>
+                <option value="10">10+ Seats Available</option>
+              </select>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Main Area: Results List & Active Booking Steps -->
+        <div class="results-main">
+          <!-- Toolbar: Route Summary & Sorting -->
+          <div class="results-toolbar">
+            <div class="route-summary-info">
+              <h2 id="resultsRouteHeading" class="results-heading">Bhopal to Indore</h2>
+              <p id="resultsMetaSub" class="results-sub">Showing sample prototype buses for your selected date</p>
+            </div>
+
+            <div class="sort-control">
+              <label for="sortOrderSelect" class="sort-label">Sort by:</label>
+              <select id="sortOrderSelect" class="form-select sort-select">
+                <option value="departure_asc">Earliest Departure (24h)</option>
+                <option value="fare_asc">Lowest Fare (&#8377;)</option>
+                <option value="rating_desc">Highest Sample Rating</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Simulated Loading Indicator -->
+          <div id="searchLoadingState" class="loading-box hidden" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Checking prototype schedule and localStorage seat availability...</p>
+          </div>
+
+          <!-- Bus Cards Container -->
+          <div id="busResultsList" class="bus-results-list" aria-live="polite"></div>
+
+          <!-- Empty State when no buses match -->
+          <div id="emptyResultsState" class="empty-state-card hidden" role="status">
+            <h3 class="empty-title">No Matching Sample Buses Found</h3>
+            <p class="empty-desc" id="emptyStateMessage">
+              No buses matched your selected route or filter settings. Try clearing filters or selecting one of the pre-loaded Indian intercity routes below.
+            </p>
+            <div class="empty-actions">
+              <button type="button" id="emptyResetFiltersBtn" class="btn-secondary">Reset Search Filters</button>
+              <button type="button" id="emptyLoadDefaultRouteBtn" class="btn-primary">Load Bhopal &rarr; Indore Route</button>
+            </div>
+          </div>
+
+          <!-- ==================== STEP 2: SEAT SELECTION PANEL ==================== -->
+          <section id="seatSelectionSection" class="booking-step-panel hidden" aria-labelledby="seatPanelTitle">
+            <div class="step-panel-header">
+              <div>
+                <span class="step-badge">Step 1 of 3 &bull; Seat Selection</span>
+                <h3 id="seatPanelTitle" class="step-panel-title">Select Your Seats</h3>
+                <p id="seatPanelSub" class="step-panel-sub"></p>
+              </div>
+              <button type="button" id="closeSeatPanelBtn" class="btn-outline-sm" aria-label="Close seat selection panel">
+                Change Bus
+              </button>
+            </div>
+
+            <div class="seat-selection-grid">
+              <!-- Visual Coach Deck Layout -->
+              <div class="coach-layout-wrapper">
+                <!-- Seat Legend -->
+                <div class="seat-legend" aria-label="Seat status legend">
+                  <div class="legend-item">
+                    <span class="legend-swatch swatch-available" aria-hidden="true"></span>
+                    <span>Available</span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-swatch swatch-selected" aria-hidden="true"></span>
+                    <span>Selected by You</span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-swatch swatch-booked" aria-hidden="true"></span>
+                    <span>Booked (Unavailable)</span>
+                  </div>
+                </div>
+
+                <!-- Coach Cabin Container -->
+                <div class="coach-cabin" role="group" aria-label="Bus seat map">
+                  <div class="cabin-front-row">
+                    <div class="entry-door-tag">Entry / Boarding Door</div>
+                    <div class="driver-wheel-box" title="Driver Cabin (Right-hand Drive)">
+                      <span class="wheel-icon" aria-hidden="true">&#9784;</span>
+                      <span>Driver (RHD)</span>
+                    </div>
+                  </div>
+                  <div id="seatGridContainer" class="seat-grid-rows"></div>
+                </div>
+              </div>
+
+              <!-- Live Seat Summary Sidebar -->
+              <div class="seat-summary-box">
+                <h4 class="summary-box-heading">Selected Seat Summary</h4>
+                <dl class="summary-dl">
+                  <div class="dl-row">
+                    <dt>Operator &amp; Coach</dt>
+                    <dd id="seatSumOperator">&mdash;</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Route &amp; Schedule</dt>
+                    <dd id="seatSumRoute">&mdash;</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Journey Date</dt>
+                    <dd id="seatSumDate">&mdash;</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Seat Numbers</dt>
+                    <dd id="seatSumNumbers" class="highlight-val">None selected</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Fare per Seat</dt>
+                    <dd id="seatSumUnitFare">&#8377;0</dd>
+                  </div>
+                  <div class="dl-row total-row">
+                    <dt>Base Ticket Total</dt>
+                    <dd id="seatSumTotalFare">&#8377;0</dd>
+                  </div>
+                </dl>
+
+                <p class="seat-limit-note">You can select up to 6 seats per booking. Seat availability is re-verified before checkout.</p>
+
+                <div id="seatValidationError" class="inline-error hidden" role="alert"></div>
+
+                <button type="button" id="proceedToPassengerBtn" class="btn-primary btn-block">
+                  Continue to Passenger Details
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== WAITING LIST REGISTRATION PANEL ==================== -->
+          <section id="waitlistPanelSection" class="booking-step-panel hidden" aria-labelledby="waitlistPanelTitle">
+            <div class="step-panel-header">
+              <div>
+                <span class="step-badge badge-waitlist">Waiting List Queue</span>
+                <h3 id="waitlistPanelTitle" class="step-panel-title">Join Prototype Waiting List</h3>
+                <p id="waitlistPanelSub" class="step-panel-sub"></p>
+              </div>
+              <button type="button" id="closeWaitlistPanelBtn" class="btn-outline-sm">
+                Back to Buses
+              </button>
+            </div>
+
+            <div class="waitlist-explainer-box">
+              <p>
+                <strong>How Waiting List Management Works in This Prototype:</strong>
+                This coach currently has <strong>0 available seats</strong>. When you join the waiting list, your request is stored in chronological queue order in <code>localStorage</code>. Whenever a confirmed booking on the same bus and date is cancelled, the released seat is automatically offered to the earliest eligible waiting-list passenger (status changes from <em>Waiting List</em> to <em>Seat Available</em>), allowing them to confirm and complete demo payment.
+              </p>
+              <p class="waitlist-disclaimer">
+                Note: A waiting-list entry is not a confirmed ticket. Because this is a frontend-only prototype, no real SMS, email, or push notifications are sent.
+              </p>
+            </div>
+
+            <form id="waitlistForm" class="checkout-form-grid" novalidate>
+              <div class="form-group">
+                <label for="wlPassengerName" class="form-label">Passenger Full Name *</label>
+                <input type="text" id="wlPassengerName" class="form-input" placeholder="e.g., Priya Verma" required>
+              </div>
+              <div class="form-group">
+                <label for="wlPassengerAge" class="form-label">Age (Years) *</label>
+                <input type="number" id="wlPassengerAge" class="form-input" min="5" max="110" placeholder="e.g., 24" required>
+              </div>
+              <div class="form-group">
+                <label for="wlPassengerGender" class="form-label">Gender *</label>
+                <select id="wlPassengerGender" class="form-select" required>
+                  <option value="">Select Gender</option>
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="wlPassengerMobile" class="form-label">10-Digit Mobile Number *</label>
+                <input type="tel" id="wlPassengerMobile" class="form-input" maxlength="10" placeholder="e.g., 9826012345" required>
+              </div>
+              <div class="form-group full-width">
+                <label for="wlPassengerEmail" class="form-label">Email Address (Optional)</label>
+                <input type="email" id="wlPassengerEmail" class="form-input" placeholder="e.g., priya.verma@college.edu.in">
+              </div>
+
+              <div id="waitlistFormError" class="form-error-banner hidden full-width" role="alert"></div>
+
+              <div class="form-actions-row full-width">
+                <button type="submit" id="submitWaitlistBtn" class="btn-primary">
+                  Join Waiting List Queue
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- ==================== STEP 3: PASSENGER DETAILS & BOOKING SUMMARY ==================== -->
+          <section id="passengerCheckoutSection" class="booking-step-panel hidden" aria-labelledby="checkoutPanelTitle">
+            <div class="step-panel-header">
+              <div>
+                <span class="step-badge">Step 2 of 3 &bull; Passenger Details &amp; Add-Ons</span>
+                <h3 id="checkoutPanelTitle" class="step-panel-title">Passenger Details &amp; Booking Summary</h3>
+                <p id="checkoutPanelSub" class="step-panel-sub">Provide primary passenger details and review your fare calculation.</p>
+              </div>
+              <button type="button" id="backToSeatsBtn" class="btn-outline-sm">
+                Back to Seat Selection
+              </button>
+            </div>
+
+            <div class="checkout-layout-grid">
+              <!-- Passenger Form + Optional ₹60 Protection -->
+              <form id="passengerDetailsForm" class="passenger-form-card" novalidate>
+                <h4 class="sub-card-title">Primary Passenger Information</h4>
+
+                <div class="checkout-form-grid">
+                  <div class="form-group">
+                    <label for="passNameInput" class="form-label">Passenger Full Name *</label>
+                    <input type="text" id="passNameInput" class="form-input" placeholder="e.g., Aarav Sharma" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="passAgeInput" class="form-label">Age (Years) *</label>
+                    <input type="number" id="passAgeInput" class="form-input" min="5" max="110" placeholder="e.g., 21" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="passGenderSelect" class="form-label">Gender *</label>
+                    <select id="passGenderSelect" class="form-select" required>
+                      <option value="">Select Gender</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="passMobileInput" class="form-label">Mobile Number (10 Digits) *</label>
+                    <input type="tel" id="passMobileInput" class="form-input" maxlength="10" placeholder="e.g., 9876543210" required>
+                  </div>
+
+                  <div class="form-group full-width">
+                    <label for="passEmailInput" class="form-label">Email Address (Optional)</label>
+                    <input type="email" id="passEmailInput" class="form-input" placeholder="e.g., aarav.sharma@student.ac.in">
+                  </div>
+                </div>
+
+                <!-- Optional ₹60 Flexible Cancellation Protection -->
+                <div class="protection-addon-box">
+                  <div class="protection-checkbox-row">
+                    <input type="checkbox" id="flexProtectionToggle" class="addon-checkbox">
+                    <label for="flexProtectionToggle" class="addon-label">
+                      Flexible Cancellation Protection &mdash; &#8377;60 per booking
+                    </label>
+                  </div>
+                  <p class="addon-explanation">
+                    Choose this optional add-on to receive a refund of your paid booking amount, excluding the non-refundable &#8377;60 protection fee, if you cancel under this prototype&rsquo;s cancellation rules.
+                  </p>
+                  <div id="protectionRefundPreview" class="protection-calc-preview" aria-live="polite"></div>
+                </div>
+
+                <div id="passengerFormError" class="form-error-banner hidden" role="alert"></div>
+
+                <div class="form-actions-row">
+                  <button type="submit" id="continueToPaymentBtn" class="btn-primary btn-block">
+                    Continue to Payment
+                  </button>
+                </div>
+              </form>
+
+              <!-- Booking Summary Card -->
+              <aside class="booking-summary-card" aria-label="Live Booking Summary">
+                <h4 class="sub-card-title">Booking Summary</h4>
+                <dl class="summary-dl">
+                  <div class="dl-row">
+                    <dt>Bus Operator</dt>
+                    <dd id="chkSumOperator">&mdash;</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Coach Type</dt>
+                    <dd id="chkSumBusType">&mdash;</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Route</dt>
+                    <dd id="chkSumRoute">&mdash;</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Journey Date &amp; Time</dt>
+                    <dd id="chkSumDateTime">&mdash;</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Selected Seat(s)</dt>
+                    <dd id="chkSumSeats" class="highlight-val">&mdash;</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Passenger</dt>
+                    <dd id="chkSumPassenger">Enter details on left</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Base Ticket Fare</dt>
+                    <dd id="chkSumBaseFare">&#8377;0</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Flexible Cancellation Protection</dt>
+                    <dd id="chkSumProtectionFee">&#8377;0 (Not added)</dd>
+                  </div>
+                  <div class="dl-row total-row">
+                    <dt>Total Payable Amount</dt>
+                    <dd id="chkSumTotalPayable">&#8377;0</dd>
+                  </div>
+                </dl>
+
+                <div class="summary-refund-box" id="chkRefundPolicySummary">
+                  <strong>Cancellation &amp; Refund Preview:</strong>
+                  <p id="chkRefundPolicyText">
+                    Protected-refund benefit does not apply unless the optional &#8377;60 Flexible Cancellation Protection add-on is selected.
+                  </p>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- ==================== STEP 4: DEMO PAYMENT INTERFACE ==================== -->
+          <section id="paymentSection" class="booking-step-panel hidden" aria-labelledby="paymentPanelTitle">
+            <div class="step-panel-header">
+              <div>
+                <span class="step-badge">Step 3 of 3 &bull; Demo Checkout</span>
+                <h3 id="paymentPanelTitle" class="step-panel-title">Payment Options</h3>
+                <p class="step-panel-sub">Select a payment instrument below to test simulated transaction processing.</p>
+              </div>
+              <button type="button" id="backToPassengerBtn" class="btn-outline-sm">
+                Back to Passenger Details
+              </button>
+            </div>
+
+            <!-- Mandatory Demo Payment Notice -->
+            <div class="demo-payment-alert" role="note">
+              <strong>Demo Payment &mdash; No real money will be charged.</strong>
+              <span>This is a frontend college prototype, not a live payment gateway. Do not enter actual banking credentials.</span>
+            </div>
+
+            <div class="checkout-layout-grid">
+              <div class="payment-methods-card">
+                <!-- Method Tabs -->
+                <div class="payment-tabs" role="tablist" aria-label="Payment Methods">
+                  <button type="button" class="pay-tab active" data-pay-method="UPI" role="tab" aria-selected="true">
+                    UPI (VPA / QR)
+                  </button>
+                  <button type="button" class="pay-tab" data-pay-method="Card" role="tab" aria-selected="false">
+                    Debit / Credit Card
+                  </button>
+                  <button type="button" class="pay-tab" data-pay-method="NetBanking" role="tab" aria-selected="false">
+                    Net Banking
+                  </button>
+                  <button type="button" class="pay-tab" data-pay-method="Wallet" role="tab" aria-selected="false">
+                    Digital Wallet
+                  </button>
+                </div>
+
+                <!-- Payment Method Input Panels -->
+                <form id="paymentSimulationForm" novalidate>
+                  <!-- Panel 1: UPI -->
+                  <div class="pay-method-panel active" id="payPanelUPI">
+                    <div class="form-group">
+                      <label for="upiIdInput" class="form-label">Demo Virtual Payment Address (UPI ID) *</label>
+                      <input type="text" id="upiIdInput" class="form-input" value="aarav.demo@okaxis" placeholder="username@bank">
+                      <span class="field-hint">Format: name@provider (Demonstration VPA only)</span>
+                    </div>
+                  </div>
+
+                  <!-- Panel 2: Card -->
+                  <div class="pay-method-panel hidden" id="payPanelCard">
+                    <div class="checkout-form-grid">
+                      <div class="form-group full-width">
+                        <label for="cardNumInput" class="form-label">Demo Card Number (16 Digits) *</label>
+                        <input type="text" id="cardNumInput" class="form-input" value="4111 2222 3333 4444" maxlength="19" placeholder="4111 2222 3333 4444">
+                      </div>
+                      <div class="form-group">
+                        <label for="cardExpiryInput" class="form-label">Expiry (MM/YY) *</label>
+                        <input type="text" id="cardExpiryInput" class="form-input" value="08/29" maxlength="5" placeholder="MM/YY">
+                      </div>
+                      <div class="form-group">
+                        <label for="cardCvvInput" class="form-label">Demo Code (3 Digits) *</label>
+                        <input type="password" id="cardCvvInput" class="form-input" value="123" maxlength="3" placeholder="123">
+                      </div>
+                      <div class="form-group full-width">
+                        <label for="cardHolderInput" class="form-label">Name on Card *</label>
+                        <input type="text" id="cardHolderInput" class="form-input" value="AARAV SHARMA" placeholder="Cardholder Name">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Panel 3: Net Banking -->
+                  <div class="pay-method-panel hidden" id="payPanelNetBanking">
+                    <div class="form-group">
+                      <label for="netBankingSelect" class="form-label">Select Demonstration Bank *</label>
+                      <select id="netBankingSelect" class="form-select">
+                        <option value="State Bank of India (Demo)">State Bank of India (Demo Portal)</option>
+                        <option value="HDFC Bank (Demo)">HDFC Bank (Demo Portal)</option>
+                        <option value="ICICI Bank (Demo)">ICICI Bank (Demo Portal)</option>
+                        <option value="Bank of Baroda (Demo)">Bank of Baroda (Demo Portal)</option>
+                        <option value="Punjab National Bank (Demo)">Punjab National Bank (Demo Portal)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Panel 4: Wallet -->
+                  <div class="pay-method-panel hidden" id="payPanelWallet">
+                    <div class="form-group">
+                      <label for="walletProviderSelect" class="form-label">Select Demonstration Digital Wallet *</label>
+                      <select id="walletProviderSelect" class="form-select">
+                        <option value="Paytm Demo Wallet">Paytm Demo Wallet</option>
+                        <option value="PhonePe Demo Wallet">PhonePe Demo Wallet</option>
+                        <option value="Amazon Pay Demo Balance">Amazon Pay Demo Balance</option>
+                        <option value="MobiKwik Demo Wallet">MobiKwik Demo Wallet</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Simulation Outcome Selector (Allows evaluator to test both Success and Failure states) -->
+                  <div class="sim-outcome-box">
+                    <label class="form-label">Prototype Payment Outcome Simulation:</label>
+                    <div class="radio-group">
+                      <label class="radio-option">
+                        <input type="radio" name="simPaymentOutcome" value="success" checked>
+                        <span>Simulate Payment Success</span>
+                      </label>
+                      <label class="radio-option">
+                        <input type="radio" name="simPaymentOutcome" value="failure">
+                        <span>Simulate Payment Failure (Test Error Handling)</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div id="paymentErrorBanner" class="form-error-banner hidden" role="alert"></div>
+
+                  <div class="form-actions-row">
+                    <button type="submit" id="confirmDemoPaymentBtn" class="btn-primary btn-block">
+                      Complete Demo Payment (<span id="payBtnAmount">&#8377;0</span>)
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Final Payable Recap -->
+              <aside class="booking-summary-card" aria-label="Payment Breakdown">
+                <h4 class="sub-card-title">Final Payable Breakdown</h4>
+                <dl class="summary-dl">
+                  <div class="dl-row">
+                    <dt>Route &amp; Date</dt>
+                    <dd id="paySumRouteDate">&mdash;</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Passenger</dt>
+                    <dd id="paySumPassenger">&mdash;</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Selected Seats</dt>
+                    <dd id="paySumSeats" class="highlight-val">&mdash;</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Base Ticket Fare</dt>
+                    <dd id="paySumBaseFare">&#8377;0</dd>
+                  </div>
+                  <div class="dl-row">
+                    <dt>Flexible Cancellation Protection</dt>
+                    <dd id="paySumProtection">&#8377;0</dd>
+                  </div>
+                  <div class="dl-row total-row">
+                    <dt>Total Payable</dt>
+                    <dd id="paySumTotal">&#8377;0</dd>
+                  </div>
+                </dl>
+                <div class="summary-refund-box">
+                  <strong>Refund Calculation on Cancellation:</strong>
+                  <p id="paySumRefundExplain">&mdash;</p>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- ==================== STEP 5: CONFIRMATION SCREEN ==================== -->
+          <section id="confirmationSection" class="booking-step-panel hidden" aria-labelledby="confirmTitle">
+            <div class="confirmation-card">
+              <div class="confirm-badge-wrap">
+                <span class="confirm-status-pill" id="confirmStatusPill">Simulated Booking Confirmed</span>
+              </div>
+              <h3 id="confirmTitle" class="confirm-heading">Reservation Recorded in Prototype Storage</h3>
+              <p id="confirmSubtext" class="confirm-sub">
+                Demo Payment — No real money was charged. Your reservation record is saved in browser localStorage.
+              </p>
+
+              <div class="ticket-receipt-grid" id="confirmationReceiptDetails"></div>
+
+              <div class="confirm-actions">
+                <button type="button" id="goToMyBookingsBtn" class="btn-primary">
+                  View in My Bookings Dashboard
+                </button>
+                <button type="button" id="bookAnotherBusBtn" class="btn-secondary">
+                  Search Another Route
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: USER DASHBOARD (MY BOOKINGS & WAITING LIST) ==================== -->
+    <section id="viewBookings" class="app-view hidden" aria-labelledby="dashboardHeading">
+      <div class="container dashboard-container">
+        <div class="dashboard-header">
+          <div>
+            <h1 id="dashboardHeading" class="section-title">Passenger Dashboard &amp; Reservation Manager</h1>
+            <p class="section-subtitle">
+              Manage confirmed demo bookings, test the optional &#8377;60 Flexible Cancellation Protection refund calculation, and observe automatic waiting-list seat allocation.
+            </p>
+          </div>
+          <button type="button" id="dashNewSearchBtn" class="btn-primary">
+            + Book New Bus Ticket
+          </button>
+        </div>
+
+        <!-- Live Waiting-List Allocation Alert Banner -->
+        <div id="waitlistOfferBanner" class="allocation-alert-banner hidden" role="status" aria-live="polite"></div>
+
+        <!-- Dashboard Summary Metrics -->
+        <div class="dashboard-stats-grid" aria-label="Booking statistics">
+          <div class="stat-card">
+            <span class="stat-label">Upcoming Confirmed</span>
+            <strong class="stat-value" id="statUpcomingCount">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Waiting List / Offered</span>
+            <strong class="stat-value" id="statWaitlistCount">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Cancelled Bookings</span>
+            <strong class="stat-value" id="statCancelledCount">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Completed / Past History</span>
+            <strong class="stat-value" id="statHistoryCount">0</strong>
+          </div>
+        </div>
+
+        <!-- 1. Current Waiting-List Entries (Including "Seat Available" offers) -->
+        <div class="dashboard-block">
+          <div class="block-header">
+            <h2 class="block-title">Current Waiting-List Queue</h2>
+            <span class="block-caption">Chronological queue order &bull; Automatically receives released seats on cancellation</span>
+          </div>
+          <div id="dashWaitlistContainer" class="dashboard-cards-list"></div>
+        </div>
+
+        <!-- 2. Upcoming Confirmed Bookings -->
+        <div class="dashboard-block">
+          <div class="block-header">
+            <h2 class="block-title">Upcoming Confirmed Bookings</h2>
+            <span class="block-caption">Cancel a booking below to test refund rules and trigger waiting-list seat release</span>
+          </div>
+          <div id="dashUpcomingContainer" class="dashboard-cards-list"></div>
+        </div>
+
+        <!-- 3. Cancelled Bookings -->
+        <div class="dashboard-block">
+          <div class="block-header">
+            <h2 class="block-title">Cancelled Bookings &amp; Refund Records</h2>
+            <span class="block-caption">Shows demonstration refund calculations based on whether &#8377;60 protection was purchased</span>
+          </div>
+          <div id="dashCancelledContainer" class="dashboard-cards-list"></div>
+        </div>
+
+        <!-- 4. Booking History (Completed Past Journeys) -->
+        <div class="dashboard-block">
+          <div class="block-header">
+            <h2 class="block-title">Past Booking History</h2>
+            <span class="block-caption">Sample completed journeys for the demonstration profile</span>
+          </div>
+          <div id="dashHistoryContainer" class="dashboard-cards-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: HELP & PROTOTYPE DOCUMENTATION ==================== -->
+    <section id="viewHelp" class="app-view hidden" aria-labelledby="helpHeading">
+      <div class="container help-container">
+        <div class="help-header">
+          <h1 id="helpHeading" class="section-title">Help, Prototype Rules &amp; Technical Architecture</h1>
+          <p class="section-subtitle">
+            Documentation for evaluating the <strong>Bus Reservation Prototype System</strong> college project.
+          </p>
+        </div>
+
+        <div class="help-cards-grid">
+          <article class="help-card">
+            <h2>1. How to Test Waiting-List Seat Allocation</h2>
+            <ol class="help-list">
+              <li>On the Home search bar, search <strong>Bhopal &rarr; Indore</strong> for the default date.</li>
+              <li>Locate coach <strong>MP-09-WL104 (Chartered Speed Connect)</strong>, which is pre-configured with <strong>0 available seats</strong> and an existing waiting-list passenger (<em>Rohan Deshmukh, Position #1</em>), plus a confirmed booking (<em>BK-DEMO-102, Seat 1B</em>) in your dashboard.</li>
+              <li>You can also click <strong>Join Waiting List</strong> on that full bus to add another passenger at Position #2.</li>
+              <li>Open <strong>My Bookings</strong> and cancel confirmed booking <strong>BK-DEMO-102</strong> (or any confirmed booking on that bus and date).</li>
+              <li>The released seat (<code>1B</code>) is immediately offered to the earliest waiting-list entry in chronological order, updating their status from <strong>Waiting List</strong> to <strong>Seat Available</strong>.</li>
+              <li>Click <strong>Confirm &amp; Pay for Allocated Seat</strong> on the waiting-list card to complete demo checkout and convert the entry into a <strong>Confirmed</strong> booking.</li>
+            </ol>
+          </article>
+
+          <article class="help-card">
+            <h2>2. Optional &#8377;60 Flexible Cancellation Protection</h2>
+            <p>
+              During checkout (Step 2: Passenger Details), passengers can optionally select <strong>Flexible Cancellation Protection &mdash; &#8377;60 per booking</strong> (unchecked by default).
+            </p>
+            <ul class="help-list">
+              <li><strong>When Purchased:</strong> Total payable = <code>Base Ticket Fare + &#8377;60</code>. If cancelled later, the demonstration refund equals the paid booking amount minus the non-refundable &#8377;60 protection fee (i.e., 100% of the base ticket fare is refunded in the demo calculation).</li>
+              <li><strong>When Not Purchased:</strong> Total payable = <code>Base Ticket Fare</code>. If cancelled, the dashboard clearly indicates that the protected-refund benefit does not apply (Demonstration Refund: &#8377;0 under this prototype feature).</li>
+              <li><em>Disclaimer:</em> This is a demonstration of a proposed product feature and not a legally binding refund guarantee.</li>
+            </ul>
+          </article>
+
+          <article class="help-card">
+            <h2>3. Simulated vs. Production Requirements</h2>
+            <p>
+              Because this project runs strictly in the browser using HTML5, CSS3, and vanilla JavaScript:
+            </p>
+            <ul class="help-list">
+              <li><strong>Data Persistence:</strong> Bookings, seat maps, and waiting-list queues are stored in <code>window.localStorage</code>. Refreshing the browser preserves your state, and clicking <strong>Reset Demo Data</strong> in the top bar restores the clean initial sample dataset.</li>
+              <li><strong>Production Architecture Note:</strong> <code>localStorage</code> is for client-side demonstration only. A production bus reservation system requires a backend API, relational database with ACID transactions, pessimistic/optimistic seat locking with TTL holds, authenticated user sessions, and PCI-DSS compliant payment gateway webhooks.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== CUSTOM MODAL: CANCELLATION CONFIRMATION ==================== -->
+  <div id="cancelConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="cancelModalTitle" class="modal-title">Confirm Booking Cancellation</h3>
+        <button type="button" id="closeCancelModalBtn" class="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="cancelModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" id="abortCancelBookingBtn" class="btn-secondary">Keep Booking</button>
+        <button type="button" id="confirmCancelBookingBtn" class="btn-danger">Confirm Cancellation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM MODAL: WAITING-LIST SEAT CONFIRMATION & DEMO PAYMENT ==================== -->
+  <div id="waitlistClaimModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wlClaimModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="wlClaimModalTitle" class="modal-title">Confirm Allocated Seat &amp; Complete Demo Payment</h3>
+        <button type="button" id="closeWlClaimModalBtn" class="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="demo-payment-alert" style="margin-bottom: 12px;">
+          <strong>Demo Payment &mdash; No real money will be charged.</strong>
+        </div>
+        <div id="wlClaimDetailsBox"></div>
+        <div class="protection-addon-box" style="margin-top: 12px;">
+          <div class="protection-checkbox-row">
+            <input type="checkbox" id="wlClaimProtectionToggle" class="addon-checkbox">
+            <label for="wlClaimProtectionToggle" class="addon-label">
+              Flexible Cancellation Protection &mdash; &#8377;60 per booking
+            </label>
+          </div>
+          <p class="addon-explanation">
+            Choose this optional add-on to receive a refund of your paid booking amount, excluding the non-refundable &#8377;60 protection fee, if you cancel under this prototype&rsquo;s cancellation rules.
+          </p>
+        </div>
+        <div class="form-group" style="margin-top: 12px;">
+          <label for="wlClaimPayMethod" class="form-label">Select Demo Payment Method</label>
+          <select id="wlClaimPayMethod" class="form-select">
+            <option value="UPI (aarav.demo@okaxis)">UPI (aarav.demo@okaxis)</option>
+            <option value="Debit / Credit Card (•••• 4444)">Debit / Credit Card (•••• 4444)</option>
+            <option value="Net Banking (SBI Demo)">Net Banking (SBI Demo)</option>
+            <option value="Digital Wallet (Paytm Demo)">Digital Wallet (Paytm Demo)</option>
+          </select>
+        </div>
+        <div id="wlClaimTotalPreview" class="wl-claim-total-bar"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelWlClaimBtn" class="btn-secondary">Close</button>
+        <button type="button" id="confirmWlClaimPayBtn" class="btn-primary">Pay &amp; Confirm Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="toastNotification" class="toast-notification hidden" role="status" aria-live="polite"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>RouteMate &mdash; Bus Reservation Prototype System</strong>
+        <p class="footer-note">Designed for an Indian College Frontend Web Development &amp; UI/UX Project. Uses HTML5, CSS3, and Vanilla JavaScript with <code>localStorage</code> state simulation.</p>
+      </div>
+      <div class="footer-meta">
+        <span>Currency: INR (&#8377;) &bull; 24-Hour Time Format</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
